@@ -160,7 +160,7 @@ function downloadTextFile(filename: string, content: string, mime = "text/plain"
 const App: React.FC = () => {
   const [mode, setMode] = useState<"paste" | "upload">("paste")
   const [contractText, setContractText] = useState<string>("")
-  const [intent, setIntent] = useState<string>("This is an advanced todo list contract for the Aptos blockchain. Please check for security, correctness, and gas optimizations.");
+  const [intent, setIntent] = useState<string>("This is an advanced todo list contract for the Aptos blockchain. Please check for security, correctness, and gas optimizations.")
   const [filename, setFilename] = useState<string>("advanced_todo.move")
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState<string | null>(null)
@@ -168,7 +168,7 @@ const App: React.FC = () => {
 
   const fileInputRef = useRef<HTMLInputElement | null>(null)
 
-  const disabled = useMemo(() => loading || !contractText.trim() || !intent.trim(), [loading, contractText, intent]);
+  const disabled = useMemo(() => loading || !contractText.trim() || !intent.trim(), [loading, contractText, intent])
 
   const onFileChange = useCallback(async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0]
@@ -225,22 +225,26 @@ const App: React.FC = () => {
   }, [])
 
   return (
-    <div className="grid gap-6 p-4 sm:p-6 lg:p-8 max-w-screen-xl mx-auto font-sans text-gray-200">
+    <div className="grid gap-6 p-4 sm:p-6 lg:p-8 max-w-screen-xl mx-auto font-sans text-foreground">
       <header className="text-center mb-4">
-        <h1 className="text-4xl sm:text-5xl font-bold text-white tracking-tight">
+        <h1 className="text-4xl sm:text-5xl text-foreground tracking-tight font-semibold">
           Move Smart Contract Auditor
         </h1>
-        <p className="mt-4 text-lg text-gray-400 max-w-3xl mx-auto">
+        <p className="mt-4 text-lg text-muted-foreground max-w-3xl mx-auto">
           Audit your Move smart contracts using AI. Paste your code or upload a file to get a comprehensive security analysis and a revised version of your contract.
         </p>
       </header>
 
-      <section className="rounded-lg border border-gray-700 bg-gray-800/50">
+      <section className="rounded-lg border border-border bg-card/50 shadow-sm">
         <div className="flex items-center justify-between flex-wrap gap-2 px-4 py-3">
           <div className="flex items-center gap-2">
             <button
               type="button"
-              className={`rounded-md px-3 py-1.5 text-sm ${mode === "paste" ? "bg-blue-600 text-white" : "bg-gray-700 text-gray-300 hover:bg-gray-600"}`}
+              className={`rounded-md px-3 py-1.5 text-sm transition-colors ${
+                mode === "paste" 
+                  ? "bg-primary text-primary-foreground shadow-xs" 
+                  : "bg-muted text-muted-foreground hover:bg-accent hover:text-accent-foreground"
+              }`}
               onClick={() => setMode("paste")}
               aria-pressed={mode === "paste"}
             >
@@ -248,7 +252,11 @@ const App: React.FC = () => {
             </button>
             <button
               type="button"
-              className={`rounded-md px-3 py-1.5 text-sm ${mode === "upload" ? "bg-blue-600 text-white" : "bg-gray-700 text-gray-300 hover:bg-gray-600"}`}
+              className={`rounded-md px-3 py-1.5 text-sm transition-colors ${
+                mode === "upload" 
+                  ? "bg-primary text-primary-foreground shadow-xs" 
+                  : "bg-muted text-muted-foreground hover:bg-accent hover:text-accent-foreground"
+              }`}
               onClick={() => setMode("upload")}
               aria-pressed={mode === "upload"}
             >
@@ -259,7 +267,7 @@ const App: React.FC = () => {
           <div className="flex items-center gap-2 flex-wrap">
             <button
               type="button"
-              className="rounded-md bg-gray-600 px-3 py-1.5 text-sm text-gray-200 hover:bg-gray-500"
+              className="rounded-md bg-secondary px-3 py-1.5 text-sm text-secondary-foreground hover:bg-secondary/80 transition-colors"
               onClick={() => setContractText(samplePlaceholder)}
               aria-label="Insert example contract"
             >
@@ -267,14 +275,14 @@ const App: React.FC = () => {
             </button>
             <button
               type="button"
-              className="rounded-md bg-gray-700 px-3 py-1.5 text-sm text-gray-200 hover:bg-gray-600"
+              className="rounded-md bg-muted px-3 py-1.5 text-sm text-muted-foreground hover:bg-accent hover:text-accent-foreground transition-colors"
               onClick={handleClear}
             >
               Clear
             </button>
             <button
               type="button"
-              className="rounded-md bg-blue-600 px-3 py-1.5 text-sm font-medium text-white hover:bg-blue-700 disabled:opacity-50 disabled:cursor-not-allowed"
+              className="rounded-md bg-primary px-3 py-1.5 text-sm font-medium text-primary-foreground shadow-xs hover:bg-primary/90 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
               onClick={handleTest}
               disabled={disabled}
             >
@@ -283,49 +291,49 @@ const App: React.FC = () => {
           </div>
         </div>
 
-        <div className="border-t border-gray-700 px-4 py-4">
+        <div className="border-t border-border px-4 py-4">
           {mode === "upload" ? (
             <div className="grid gap-4">
-                <div>
-                    <label htmlFor="contractFile" className="text-sm text-gray-400 mb-2 block">
-                        Upload Move file (.move)
-                    </label>
-                    <input
-                        id="contractFile"
-                        ref={fileInputRef}
-                        type="file"
-                        accept=".move,.txt"
-                        onChange={onFileChange}
-                        className="block w-full rounded-md border border-gray-600 bg-gray-900 px-3 py-2 text-sm file:mr-4 file:py-2 file:px-4 file:rounded-full file:border-0 file:text-sm file:font-semibold file:bg-blue-50 file:text-blue-700 hover:file:bg-blue-100"
-                    />
-                    <p className="text-xs text-gray-500 mt-2">Selected: {filename || "—"}</p>
-                </div>
-                <div>
-                    <label htmlFor="intent-upload" className="text-sm text-gray-400 mb-2 block">
-                        Contract Intent (Describe what the contract should do)
-                    </label>
-                     <textarea
-                        id="intent-upload"
-                        value={intent}
-                        onChange={(e) => setIntent(e.target.value)}
-                        rows={3}
-                        className="w-full rounded-md border border-gray-600 bg-gray-900 px-3 py-2 text-sm placeholder-gray-500 focus:ring-blue-500 focus:border-blue-500"
-                        placeholder="e.g., 'A simple escrow contract that holds funds...'"
-                    />
-                </div>
-                 <textarea
-                    value={contractText}
-                    onChange={(e) => setContractText(e.target.value)}
-                    rows={14}
-                    className="mt-2 h-64 w-full rounded-md border border-gray-600 bg-gray-900 px-3 py-2 font-mono text-sm placeholder-gray-500 focus:ring-blue-500 focus:border-blue-500"
-                    placeholder="File preview or edits appear here…"
-                    aria-label="Contract content"
+              <div>
+                <label htmlFor="contractFile" className="text-sm text-muted-foreground mb-2 block">
+                  Upload Move file (.move)
+                </label>
+                <input
+                  id="contractFile"
+                  ref={fileInputRef}
+                  type="file"
+                  accept=".move,.txt"
+                  onChange={onFileChange}
+                  className="block w-full rounded-md border border-input bg-background px-3 py-2 text-sm file:mr-4 file:py-2 file:px-4 file:rounded-full file:border-0 file:text-sm file:font-semibold file:bg-primary file:text-primary-foreground hover:file:bg-primary/90 transition-colors"
                 />
+                <p className="text-xs text-muted-foreground mt-2">Selected: {filename || "—"}</p>
+              </div>
+              <div>
+                <label htmlFor="intent-upload" className="text-sm text-muted-foreground mb-2 block">
+                  Contract Intent (Describe what the contract should do)
+                </label>
+                <textarea
+                  id="intent-upload"
+                  value={intent}
+                  onChange={(e) => setIntent(e.target.value)}
+                  rows={3}
+                  className="w-full rounded-md border border-input bg-background px-3 py-2 text-sm placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 transition-colors"
+                  placeholder="e.g., 'A simple escrow contract that holds funds...'"
+                />
+              </div>
+              <textarea
+                value={contractText}
+                onChange={(e) => setContractText(e.target.value)}
+                rows={14}
+                className="mt-2 h-64 w-full rounded-md border border-input bg-background px-3 py-2 font-mono text-sm placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 transition-colors"
+                placeholder="File preview or edits appear here…"
+                aria-label="Contract content"
+              />
             </div>
           ) : (
             <div className="grid gap-4">
               <div>
-                <label htmlFor="contractText" className="text-sm text-gray-400 mb-2 block">
+                <label htmlFor="contractText" className="text-sm text-muted-foreground mb-2 block">
                   Paste your Move smart contract
                 </label>
                 <textarea
@@ -333,33 +341,33 @@ const App: React.FC = () => {
                   value={contractText}
                   onChange={(e) => setContractText(e.target.value)}
                   rows={16}
-                  className="h-72 w-full rounded-md border border-gray-600 bg-gray-900 px-3 py-2 font-mono text-sm placeholder-gray-500 focus:ring-blue-500 focus:border-blue-500"
+                  className="h-72 w-full rounded-md border border-input bg-background px-3 py-2 font-mono text-sm placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 transition-colors"
                   placeholder={samplePlaceholder}
                   aria-label="Smart contract source code"
                 />
               </div>
-               <div>
-                  <label htmlFor="intent-paste" className="text-sm text-gray-400 mb-2 block">
-                      Contract Intent (Describe what the contract should do)
-                  </label>
-                  <textarea
-                      id="intent-paste"
-                      value={intent}
-                      onChange={(e) => setIntent(e.target.value)}
-                      rows={3}
-                      className="w-full rounded-md border border-gray-600 bg-gray-900 px-3 py-2 text-sm placeholder-gray-500 focus:ring-blue-500 focus:border-blue-500"
-                      placeholder="e.g., 'A simple escrow contract that holds funds...'"
-                  />
+              <div>
+                <label htmlFor="intent-paste" className="text-sm text-muted-foreground mb-2 block">
+                  Contract Intent (Describe what the contract should do)
+                </label>
+                <textarea
+                  id="intent-paste"
+                  value={intent}
+                  onChange={(e) => setIntent(e.target.value)}
+                  rows={3}
+                  className="w-full rounded-md border border-input bg-background px-3 py-2 text-sm placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 transition-colors"
+                  placeholder="e.g., 'A simple escrow contract that holds funds...'"
+                />
               </div>
               <div className="grid max-w-sm gap-1">
-                <label htmlFor="filename" className="text-sm text-gray-400">
+                <label htmlFor="filename" className="text-sm text-muted-foreground">
                   Output filename
                 </label>
                 <input
                   id="filename"
                   value={filename}
                   onChange={(e) => setFilename(e.target.value)}
-                  className="rounded-md border border-gray-600 bg-gray-900 px-3 py-2 text-sm placeholder-gray-500 focus:ring-blue-500 focus:border-blue-500"
+                  className="rounded-md border border-input bg-background px-3 py-2 text-sm placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 transition-colors"
                   placeholder="contract.move"
                 />
               </div>
@@ -368,10 +376,10 @@ const App: React.FC = () => {
         </div>
 
         {error && (
-          <div className="border-t border-gray-700 px-4 py-3">
+          <div className="border-t border-border px-4 py-3">
             <div
               role="alert"
-              className="rounded-md border border-red-700 bg-red-900/50 px-3 py-2 text-sm text-red-300"
+              className="rounded-md border border-destructive/50 bg-destructive/10 px-3 py-2 text-sm text-destructive-foreground"
             >
               {error}
             </div>
@@ -381,28 +389,28 @@ const App: React.FC = () => {
 
       {result && (
         <section className="grid gap-6 md:grid-cols-2">
-          <article className="rounded-lg border border-gray-700 bg-gray-800/50">
+          <article className="rounded-lg border border-border bg-card/50 shadow-sm">
             <div className="flex items-center justify-between px-4 py-3">
-              <h2 className="text-base font-medium text-white">Audit Report</h2>
+              <h2 className="text-base font-medium text-card-foreground">Audit Report</h2>
               <button
-                className="rounded-md bg-blue-600 px-3 py-1.5 text-sm text-white hover:bg-blue-700"
+                className="rounded-md bg-primary px-3 py-1.5 text-sm text-primary-foreground shadow-xs hover:bg-primary/90 transition-colors"
                 onClick={() => downloadTextFile("audit-report.md", result.auditReport, "text/markdown")}
               >
                 Download .md
               </button>
             </div>
-            <div className="border-t border-gray-700 p-4">
-              <pre className="max-h-[480px] overflow-auto whitespace-pre-wrap rounded-md bg-gray-900 p-3 text-sm text-gray-300">
+            <div className="border-t border-border p-4">
+              <pre className="overflow-auto whitespace-pre-wrap rounded-md bg-background p-3 text-sm text-card-foreground">
                 {result.auditReport}
               </pre>
             </div>
           </article>
 
-          <article className="rounded-lg border border-gray-700 bg-gray-800/50">
+          <article className="rounded-lg border border-border bg-card/50 shadow-sm max-h-screen">
             <div className="flex items-center justify-between px-4 py-3">
-              <h2 className="text-base font-medium text-white">Revised Smart Contract</h2>
+              <h2 className="text-base font-medium text-card-foreground">Revised Smart Contract</h2>
               <button
-                className="rounded-md bg-blue-600 px-3 py-1.5 text-sm text-white hover:bg-blue-700"
+                className="rounded-md bg-primary px-3 py-1.5 text-sm text-primary-foreground shadow-xs hover:bg-primary/90 transition-colors"
                 onClick={() =>
                   downloadTextFile(
                     filename.replace(/\.md$/, "").replace(/\.\w+$/, "") + ".move",
@@ -414,7 +422,7 @@ const App: React.FC = () => {
                 Download .move
               </button>
             </div>
-            <div className="border-t border-gray-700 p-4">
+            <div className="border-t border-border p-4">
               <CodeBlock code={result.revisedContract} language="rust" />
             </div>
           </article>
@@ -424,4 +432,4 @@ const App: React.FC = () => {
   )
 }
 
-export default App;
+export default App

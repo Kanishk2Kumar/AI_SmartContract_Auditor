@@ -19,7 +19,7 @@ const CodeBlock: React.FC<CodeBlockProps> = ({ code, language }) => {
 
   return (
     <pre className="bg-gray-900 rounded-lg p-4 overflow-x-auto">
-      <code ref={codeRef} className={`language-${language} text-sm font-mono`}>
+      <code ref={codeRef} className={`language-${language} text-sm font-mono text-lime-400`}>
         {code}
       </code>
     </pre>
