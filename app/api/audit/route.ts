@@ -4,7 +4,7 @@ import { GoogleGenAI, Type } from "@google/genai";
 const ai = new GoogleGenAI({ apiKey: process.env.GEMINI_API_KEY });
 
 const auditPrompt = (intent: string, contractCode: string) => `
-You are an expert smart contract security auditor with deep knowledge of Move and blockchain vulnerabilities. Your task is to analyze a smart contract, identify issues, and provide a corrected version.
+You are an expert smart contract security auditor with deep knowledge of Solidity and blockchain vulnerabilities. Your task is to analyze a smart contract, identify issues, and provide a corrected version.
 
 **User's Intent:**
 ${intent}

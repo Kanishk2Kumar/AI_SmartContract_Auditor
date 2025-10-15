@@ -6,144 +6,108 @@ type AuditResponse = {
   revisedContract: string
 }
 
-const samplePlaceholder = `module advanced_todo_list_addr::advanced_todo_list {
-    use std::bcs;
-    use std::signer;
-    use std::vector;
-    use std::string::String;
-    use aptos_std::string_utils;
-    use aptos_framework::object;
+const samplePlaceholder = `// SPDX-License-Identifier: MIT
+pragma solidity ^0.8.20;
 
-    /// Todo list does not exist
-    const E_TODO_LIST_DOES_NOT_EXIST: u64 = 1;
-    /// Todo does not exist
-    const E_TODO_DOES_NOT_EXIST: u64 = 2;
-    /// Todo is already completed
-    const E_TODO_ALREADY_COMPLETED: u64 = 3;
-
-    struct UserTodoListCounter has key {
-        counter: u64,
-    }
-
-    struct TodoList has key {
-        owner: address,
-        todos: vector<Todo>,
-    }
-
-    struct Todo has store, drop, copy {
-        content: String,
-        completed: bool,
-    }
-
-    fun init_module(_module_publisher: &signer) {
-        // nothing to do here
-    }
-
-    public entry fun create_todo_list(sender: &signer) acquires UserTodoListCounter {
-        let sender_address = signer::address_of(sender);
-        let counter = if (exists<UserTodoListCounter>(sender_address)) {
-            let counter = borrow_global<UserTodoListCounter>(sender_address);
-            counter.counter
-        } else {
-            let counter = UserTodoListCounter { counter: 0 };
-            move_to(sender, counter);
-            0
-        };
-        let obj_holds_todo_list = object::create_named_object(
-            sender,
-            construct_todo_list_object_seed(counter),
-        );
-        let obj_signer = object::generate_signer(&obj_holds_todo_list);
-        let todo_list = TodoList {
-            owner: sender_address,
-            todos: vector::empty(),
-        };
-        move_to(&obj_signer, todo_list);
-        let counter = borrow_global_mut<UserTodoListCounter>(sender_address);
-        counter.counter += 1;
-    }
-
-    public entry fun create_todo(sender: &signer, todo_list_idx: u64, content: String) acquires TodoList {
-        let sender_address = signer::address_of(sender);
-        let todo_list_obj_addr = object::create_object_address(
-            &sender_address,
-            construct_todo_list_object_seed(todo_list_idx)
-        );
-        assert_user_has_todo_list(todo_list_obj_addr);
-        let todo_list = borrow_global_mut<TodoList>(todo_list_obj_addr);
-        let new_todo = Todo {
-            content,
-            completed: false
-        };
-        todo_list.todos.push_back(new_todo);
-    }
-
-    public entry fun complete_todo(sender: &signer, todo_list_idx: u64, todo_idx: u64) acquires TodoList {
-        let sender_address = signer::address_of(sender);
-        let todo_list_obj_addr = object::create_object_address(
-            &sender_address,
-            construct_todo_list_object_seed(todo_list_idx)
-        );
-        assert_user_has_todo_list(todo_list_obj_addr);
-        let todo_list = borrow_global_mut<TodoList>(todo_list_obj_addr);
-        assert_user_has_given_todo(todo_list, todo_idx);
-        let todo_record = todo_list.todos.borrow_mut(todo_idx);
-        assert!(todo_record.completed == false, E_TODO_ALREADY_COMPLETED);
-        todo_record.completed = true;
-    }
-
-    #[view]
-    public fun get_todo_list_counter(sender: address): u64 acquires UserTodoListCounter {
-        if (exists<UserTodoListCounter>(sender)) {
-            let counter = borrow_global<UserTodoListCounter>(sender);
-            counter.counter
-        } else {
-            0
-        }
-    }
-
-    #[view]
-    public fun get_todo_list_obj_addr(sender: address, todo_list_idx: u64): address {
-        object::create_object_address(&sender, construct_todo_list_object_seed(todo_list_idx))
-    }
-
-    #[view]
-    public fun has_todo_list(sender: address, todo_list_idx: u64): bool {
-        let todo_list_obj_addr = get_todo_list_obj_addr(sender, todo_list_idx);
-        exists<TodoList>(todo_list_obj_addr)
-    }
-
-    #[view]
-    public fun get_todo_list(sender: address, todo_list_idx: u64): (address, u64) acquires TodoList {
-        let todo_list_obj_addr = get_todo_list_obj_addr(sender, todo_list_idx);
-        assert_user_has_todo_list(todo_list_obj_addr);
-        let todo_list = borrow_global<TodoList>(todo_list_obj_addr);
-        (todo_list.owner, todo_list.todos.length())
-    }
-
-    #[view]
-    public fun get_todo(sender: address, todo_list_idx: u64, todo_idx: u64): (String, bool) acquires TodoList {
-        let todo_list_obj_addr = get_todo_list_obj_addr(sender, todo_list_idx);
-        assert_user_has_todo_list(todo_list_obj_addr);
-        let todo_list = borrow_global<TodoList>(todo_list_obj_addr);
-        assert!(todo_idx < todo_list.todos.length(), E_TODO_DOES_NOT_EXIST);
-        let todo_record = todo_list.todos.borrow(todo_idx);
-        (todo_record.content, todo_record.completed)
-    }
-
-    fun assert_user_has_todo_list(user_addr: address) {
-        assert!(exists<TodoList>(user_addr), E_TODO_LIST_DOES_NOT_EXIST);
-    }
-
-    fun assert_user_has_given_todo(todo_list: &TodoList, todo_id: u64) {
-        assert!(todo_id < todo_list.todos.length(), E_TODO_DOES_NOT_EXIST);
+contract AdvancedTodoList {
+    struct Todo {
+        string content;
+        bool completed;
     }
     
-    fun construct_todo_list_object_seed(counter: u64): vector<u8> {
-        bcs::to_bytes(&string_utils::format2(&b"{}_{}", @advanced_todo_list_addr, counter))
+    struct TodoList {
+        address owner;
+        Todo[] todos;
     }
-}
-`
+    
+    mapping(address => uint256) public userTodoListCounter;
+    mapping(address => mapping(uint256 => TodoList)) public userTodoLists;
+    
+    error TodoListDoesNotExist();
+    error TodoDoesNotExist();
+    error TodoAlreadyCompleted();
+    error NotOwner();
+    
+    event TodoListCreated(address indexed user, uint256 listId);
+    event TodoAdded(address indexed user, uint256 listId, uint256 todoId);
+    event TodoCompleted(address indexed user, uint256 listId, uint256 todoId);
+    
+    modifier onlyListOwner(address user, uint256 listId) {
+        if (userTodoLists[user][listId].owner != user) revert NotOwner();
+        _;
+    }
+    
+    modifier listExists(address user, uint256 listId) {
+        if (userTodoLists[user][listId].owner == address(0)) revert TodoListDoesNotExist();
+        _;
+    }
+    
+    function createTodoList() external {
+        uint256 counter = userTodoListCounter[msg.sender];
+        userTodoLists[msg.sender][counter] = TodoList({
+            owner: msg.sender,
+            todos: new Todo[](0)
+        });
+        userTodoListCounter[msg.sender]++;
+        emit TodoListCreated(msg.sender, counter);
+    }
+    
+    function createTodo(uint256 listId, string memory content) 
+        external 
+        listExists(msg.sender, listId)
+        onlyListOwner(msg.sender, listId)
+    {
+        TodoList storage todoList = userTodoLists[msg.sender][listId];
+        todoList.todos.push(Todo({
+            content: content,
+            completed: false
+        }));
+        emit TodoAdded(msg.sender, listId, todoList.todos.length - 1);
+    }
+    
+    function completeTodo(uint256 listId, uint256 todoId) 
+        external 
+        listExists(msg.sender, listId)
+        onlyListOwner(msg.sender, listId)
+    {
+        TodoList storage todoList = userTodoLists[msg.sender][listId];
+        if (todoId >= todoList.todos.length) revert TodoDoesNotExist();
+        if (todoList.todos[todoId].completed) revert TodoAlreadyCompleted();
+        
+        todoList.todos[todoId].completed = true;
+        emit TodoCompleted(msg.sender, listId, todoId);
+    }
+    
+    function getTodoListCounter(address user) external view returns (uint256) {
+        return userTodoListCounter[user];
+    }
+    
+    function hasTodoList(address user, uint256 listId) external view returns (bool) {
+        return userTodoLists[user][listId].owner != address(0);
+    }
+    
+    function getTodoList(address user, uint256 listId) 
+        external 
+        view 
+        listExists(user, listId)
+        returns (address, uint256) 
+    {
+        TodoList storage todoList = userTodoLists[user][listId];
+        return (todoList.owner, todoList.todos.length);
+    }
+    
+    function getTodo(address user, uint256 listId, uint256 todoId) 
+        external 
+        view 
+        listExists(user, listId)
+        returns (string memory, bool) 
+    {
+        TodoList storage todoList = userTodoLists[user][listId];
+        if (todoId >= todoList.todos.length) revert TodoDoesNotExist();
+        Todo memory todo = todoList.todos[todoId];
+        return (todo.content, todo.completed);
+    }
+}`
 
 function downloadTextFile(filename: string, content: string, mime = "text/plain") {
   const blob = new Blob([content], { type: mime + ";charset=utf-8" })
@@ -160,8 +124,8 @@ function downloadTextFile(filename: string, content: string, mime = "text/plain"
 const App: React.FC = () => {
   const [mode, setMode] = useState<"paste" | "upload">("paste")
   const [contractText, setContractText] = useState<string>("")
-  const [intent, setIntent] = useState<string>("This is an advanced todo list contract for the Aptos blockchain. Please check for security, correctness, and gas optimizations.")
-  const [filename, setFilename] = useState<string>("advanced_todo.move")
+  const [intent, setIntent] = useState<string>("This is an advanced todo list contract for Ethereum. Please check for security, correctness, and gas optimizations.")
+  const [filename, setFilename] = useState<string>("AdvancedTodoList.sol")
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const [result, setResult] = useState<AuditResponse | null>(null)
@@ -196,7 +160,7 @@ const App: React.FC = () => {
         body: JSON.stringify({
           source: contractText,
           filename,
-          language: "move",
+          language: "solidity",
           intent: intent,
         }),
       })
@@ -217,10 +181,10 @@ const App: React.FC = () => {
 
   const handleClear = useCallback(() => {
     setContractText("")
-    setIntent("This is an advanced todo list contract for the Aptos blockchain. Please check for security, correctness, and gas optimizations.")
+    setIntent("This is an advanced todo list contract for Ethereum. Please check for security, correctness, and gas optimizations.")
     setResult(null)
     setError(null)
-    setFilename("contract.move")
+    setFilename("contract.sol")
     if (fileInputRef.current) fileInputRef.current.value = ""
   }, [])
 
@@ -228,10 +192,10 @@ const App: React.FC = () => {
     <div className="grid gap-6 p-4 sm:p-6 lg:p-8 max-w-screen-xl mx-auto font-sans text-foreground">
       <header className="text-center mb-4">
         <h1 className="text-4xl sm:text-5xl text-foreground tracking-tight font-semibold">
-          Move Smart Contract Auditor
+          Solidity Smart Contract Auditor
         </h1>
         <p className="mt-4 text-lg text-muted-foreground max-w-3xl mx-auto">
-          Audit your Move smart contracts using AI. Paste your code or upload a file to get a comprehensive security analysis and a revised version of your contract.
+          Audit your Solidity smart contracts using AI. Paste your code or upload a file to get a comprehensive security analysis and a revised version of your contract.
         </p>
       </header>
 
@@ -296,13 +260,13 @@ const App: React.FC = () => {
             <div className="grid gap-4">
               <div>
                 <label htmlFor="contractFile" className="text-sm text-muted-foreground mb-2 block">
-                  Upload Move file (.move)
+                  Upload Solidity file (.sol)
                 </label>
                 <input
                   id="contractFile"
                   ref={fileInputRef}
                   type="file"
-                  accept=".move,.txt"
+                  accept=".sol,.txt"
                   onChange={onFileChange}
                   className="block w-full rounded-md border border-input bg-background px-3 py-2 text-sm file:mr-4 file:py-2 file:px-4 file:rounded-full file:border-0 file:text-sm file:font-semibold file:bg-primary file:text-primary-foreground hover:file:bg-primary/90 transition-colors"
                 />
@@ -334,7 +298,7 @@ const App: React.FC = () => {
             <div className="grid gap-4">
               <div>
                 <label htmlFor="contractText" className="text-sm text-muted-foreground mb-2 block">
-                  Paste your Move smart contract
+                  Paste your Solidity smart contract
                 </label>
                 <textarea
                   id="contractText"
@@ -368,7 +332,7 @@ const App: React.FC = () => {
                   value={filename}
                   onChange={(e) => setFilename(e.target.value)}
                   className="rounded-md border border-input bg-background px-3 py-2 text-sm placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 transition-colors"
-                  placeholder="contract.move"
+                  placeholder="contract.sol"
                 />
               </div>
             </div>
@@ -413,17 +377,17 @@ const App: React.FC = () => {
                 className="rounded-md bg-primary px-3 py-1.5 text-sm text-primary-foreground shadow-xs hover:bg-primary/90 transition-colors"
                 onClick={() =>
                   downloadTextFile(
-                    filename.replace(/\.md$/, "").replace(/\.\w+$/, "") + ".move",
+                    filename.replace(/\.md$/, "").replace(/\.\w+$/, "") + ".sol",
                     result.revisedContract,
                     "text/plain"
                   )
                 }
               >
-                Download .move
+                Download .sol
               </button>
             </div>
             <div className="border-t border-border p-4">
-              <CodeBlock code={result.revisedContract} language="rust" />
+              <CodeBlock code={result.revisedContract} language="solidity" />
             </div>
           </article>
         </section>

@@ -109,7 +109,7 @@ export default function HeroSection() {
                                     speedSegment={0.3}
                                     as="h1"
                                     className="mx-auto mt-8 max-w-4xl text-balance text-5xl max-md:font-semibold md:text-7xl lg:mt-16 xl:text-[5.25rem]">
-                                    AI Based Move Smart Contract Auditor
+                                    AI Based Solidity Smart Contract Auditor
                                 </TextEffect>
                                 <TextEffect
                                     per="line"
@@ -118,7 +118,7 @@ export default function HeroSection() {
                                     delay={0.5}
                                     as="p"
                                     className="mx-auto mt-8 max-w-2xl text-balance text-lg">
-                                    Lightning-Fast Audits for Move Smart Contracts powered by Rust.
+                                    Lightning-Fast Audits for Solidity Smart Contracts powered by AI.
                                 </TextEffect>
 
                                 <AnimatedGroup
@@ -142,7 +142,7 @@ export default function HeroSection() {
                                             size="lg"
                                             className="rounded-xl px-5 text-base">
                                             <Link href="/auditor">
-                                                <span className="text-nowrap">Start Audititng</span>
+                                                <span className="text-nowrap">Start Auditing</span>
                                             </Link>
                                         </Button>
                                     </div>
