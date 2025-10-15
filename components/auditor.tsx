@@ -406,7 +406,7 @@ const App: React.FC = () => {
             </div>
           </article>
 
-          <article className="rounded-lg border border-border bg-card/50 shadow-sm max-h-screen">
+          <article className="rounded-lg border border-border bg-card/50 shadow-sm">
             <div className="flex items-center justify-between px-4 py-3">
               <h2 className="text-base font-medium text-card-foreground">Revised Smart Contract</h2>
               <button
